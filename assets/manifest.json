@@ -1,0 +1,38 @@
+{
+  "_readme": [
+    "Optional asset manifest for JAPANESE STATION - TACTICAL FPS.",
+    "",
+    "This build ships ZERO external assets: every model, texture, HDR",
+    "environment and sound is generated procedurally at runtime.",
+    "That is why this list is empty and the game loads with no 404s.",
+    "",
+    "HOW TO USE YOUR OWN ASSETS",
+    "----------------------------",
+    "1. Drop files into assets/models/ , assets/hdr/ etc.",
+    "2. Add their keys to the arrays below (paths are relative to this file).",
+    "3. Reload. AssetManager loads them and every procedural fallback steps aside.",
+    "",
+    "If this file is missing or unparseable, AssetManager falls back to",
+    "probing each configured URL with a HEAD request, which works but logs",
+    "a 404 per missing file.",
+    "",
+    "RECOGNISED MODEL KEYS  (see src/core/Config.js -> ASSETS)",
+    "  station | platform | train | rifle | pistol | shotgun |",
+    "  enemy   | sakura   | props",
+    "",
+    "ENVIRONMENT",
+    "  hdr      — .hdr equirectangular radiance map; replaces the",
+    "             procedural night-city environment",
+    "",
+    "NOTES",
+    "  - Weapon GLBs are auto-scaled to a 0.62 length reference and centred",
+    "    on the bore axis (see normalizeGLTFWeapon in WeaponModels.js).",
+    "  - Enemy GLBs should be skinned with idle / walk / run / attack /",
+    "    hit / death clips; the procedural rig is used otherwise.",
+    "  - Audio: files at assets/audio/*.wav are used when present; the",
+    "    Web Audio synthesiser covers everything regardless."
+  ],
+
+  "models": [],
+  "hdr": []
+}

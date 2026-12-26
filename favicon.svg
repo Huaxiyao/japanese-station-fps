@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#080b10"/>
+  <rect x="4" y="4" width="56" height="56" fill="none" stroke="#1e252e" stroke-width="2"/>
+  <!-- crosshair -->
+  <g stroke="#e02b3a" stroke-width="3" stroke-linecap="round">
+    <line x1="32" y1="14" x2="32" y2="26"/>
+    <line x1="32" y1="38" x2="32" y2="50"/>
+    <line x1="14" y1="32" x2="26" y2="32"/>
+    <line x1="38" y1="32" x2="50" y2="32"/>
+  </g>
+  <circle cx="32" cy="32" r="3.2" fill="#e02b3a"/>
+  <circle cx="32" cy="32" r="13" fill="none" stroke="#5fd8ff" stroke-width="1.6" opacity=".55"/>
+</svg>

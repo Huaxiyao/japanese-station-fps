@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="JAPANESE STATION — 战术射击。一款夜晚日本铁路车站背景的第一人称射击游戏，全程序化生成。" />
+<meta name="theme-color" content="#05070a" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<title>日本駅 JAPANESE STATION — 战术射击</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+
+<link rel="stylesheet" href="./src/ui/style.css" />
+</head>
+
+<body>
+
+<canvas id="viewport"></canvas>
+
+<!-- ============================ LOADING ============================ -->
+<div id="loading" class="screen active">
+  <div class="load-inner">
+    <div class="brand">
+      <div class="brand-jp" data-i18n="load.title.jp">日本駅</div>
+      <div class="brand-en" data-i18n="load.title.en">JAPANESE STATION</div>
+      <div class="brand-sub" data-i18n="load.title.sub">战术射击</div>
+    </div>
+    <div class="load-status" id="loadStatus">正在加载车站…</div>
+    <div class="bar-track"><div class="bar-fill" id="loadBar"></div></div>
+    <div class="load-list" id="loadList"></div>
+  </div>
+</div>
+
+<!-- ============================ START ============================ -->
+<div id="start" class="screen">
+  <div class="start-grid">
+    <div class="start-left">
+      <div class="tag" data-i18n="start.operation">行动代号</div>
+      <h1 class="title-jp" data-i18n="start.title.jp">日本駅</h1>
+      <h1 class="title-en" data-i18n="start.title.en">JAPANESE STATION</h1>
+      <div class="title-sub" data-i18n="start.subtitle">战术射击 // 夜间行动</div>
+
+      <div class="mission-card">
+        <div class="mc-head" data-i18n="start.mission">任务 01</div>
+        <div class="mc-body" data-i18n="start.missionName">控制车站</div>
+        <div class="mc-desc" data-i18n="start.missionDesc">消灭所有敌对目标。共三波。</div>
+      </div>
+
+      <div class="quality-row">
+        <span class="q-label" data-i18n="start.quality">画面质量</span>
+        <div class="q-group" id="qualityGroup">
+          <button class="q-btn" data-q="LOW">LOW</button>
+          <button class="q-btn" data-q="MEDIUM">MEDIUM</button>
+          <button class="q-btn active" data-q="HIGH">HIGH</button>
+          <button class="q-btn" data-q="ULTRA">ULTRA</button>
+        </div>
+      </div>
+
+      <div class="quality-row">
+        <span class="q-label" data-i18n="start.lang">语言</span>
+        <div class="q-group" id="langGroup">
+          <button class="q-btn active" data-lang="zh">简体中文</button>
+          <button class="q-btn" data-lang="en">English</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="start-right">
+      <div class="ctl-title" data-i18n="start.controls">操作说明</div>
+      <div class="ctl-grid">
+        <div class="ctl"><span class="k">WASD</span><span class="v" data-i18n="ctl.move">移动</span></div>
+        <div class="ctl"><span class="k">SHIFT</span><span class="v" data-i18n="ctl.sprint">奔跑</span></div>
+        <div class="ctl"><span class="k">SPACE</span><span class="v" data-i18n="ctl.jump">跳跃</span></div>
+        <div class="ctl"><span class="k">CTRL</span><span class="v" data-i18n="ctl.crouch">蹲下</span></div>
+        <div class="ctl"><span class="k">LMB</span><span class="v" data-i18n="ctl.fire">射击</span></div>
+        <div class="ctl"><span class="k">R</span><span class="v" data-i18n="ctl.reload">换弹</span></div>
+        <div class="ctl"><span class="k">1 / 2 / 3</span><span class="v" data-i18n="ctl.weapon">切换武器</span></div>
+        <div class="ctl"><span class="k">ESC</span><span class="v" data-i18n="ctl.unlock">解锁鼠标</span></div>
+        <div class="ctl"><span class="k">F</span><span class="v" data-i18n="ctl.debug">性能信息</span></div>
+        <div class="ctl"><span class="k">M</span><span class="v" data-i18n="ctl.mute">静音</span></div>
+      </div>
+      <div class="hint" data-i18n="start.hint">全程序化生成 · 无需任何外部素材</div>
+      <button id="startBtn" class="start-btn">
+        <span class="sb-jp" data-i18n="start.clickJp">点击开始</span>
+        <span class="sb-en" data-i18n="start.clickEn">CLICK TO START</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ HUD ============================ -->
+<div id="hud" class="hud">
+
+  <div id="crosshair">
+    <i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i>
+    <i class="ch dot"></i>
+  </div>
+
+  <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+  <div id="killmarker"><span data-i18n="hud.eliminated">已消灭</span></div>
+
+  <div id="missionBanner" class="mission-banner"></div>
+  <div id="killfeed"></div>
+  <div id="subtitle"></div>
+
+  <div class="hud-tl">
+    <div class="wave-label"><span data-i18n="hud.wave">波次</span> <b id="waveNum">1</b> / 3</div>
+    <div class="wave-track"><div class="wave-fill" id="waveFill"></div></div>
+  </div>
+
+  <div class="hud-tr">
+    <div class="targets-label" data-i18n="hud.targets">剩余目标</div>
+    <div class="targets-num" id="targetsNum">0</div>
+  </div>
+
+  <div class="hud-bl">
+    <div class="hp-row">
+      <span class="hp-label" data-i18n="hud.hp">生命</span>
+      <span class="hp-num" id="hpNum">100</span>
+    </div>
+    <div class="hp-track"><div class="hp-fill" id="hpFill"></div></div>
+  </div>
+
+  <div class="hud-br">
+    <div class="wname" id="weaponName">AR-4 卡宾</div>
+    <div class="ammo">
+      <span class="ammo-mag" id="ammoMag">30</span><span class="ammo-sep">/</span><span class="ammo-res" id="ammoRes">120</span>
+    </div>
+    <div class="wslots">
+      <span class="wslot active" data-w="0"><i>1</i></span>
+      <span class="wslot" data-w="1"><i>2</i></span>
+      <span class="wslot" data-w="2"><i>3</i></span>
+    </div>
+  </div>
+
+  <div id="reloadRing"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" id="reloadArc"/></svg><span data-i18n="hud.reloading">换弹中</span></div>
+
+  <div id="damageVig"></div>
+  <div id="lowHpVig"></div>
+  <div id="flashOverlay"></div>
+</div>
+
+<!-- ============================ PAUSE ============================ -->
+<div id="pause" class="screen">
+  <div class="pause-inner">
+    <div class="pause-title" data-i18n="pause.title">已暂停</div>
+    <div class="pause-jp">一時停止</div>
+    <button id="resumeBtn" class="start-btn slim" data-i18n="pause.resume">继续</button>
+    <div class="pause-note" data-i18n="pause.hint">点击任意处继续</div>
+  </div>
+</div>
+
+<!-- ============================ RESULT ============================ -->
+<div id="result" class="screen">
+  <div class="result-inner">
+    <div class="res-tag" id="resTag">任务完成</div>
+    <div class="res-title" id="resTitle">车站已控制</div>
+    <div class="res-jp" id="resJp">站 危 险 排 除</div>
+    <div class="res-stats">
+      <div class="stat"><span class="s-label" data-i18n="result.kills">击杀</span><span class="s-val" id="stKills">0</span></div>
+      <div class="stat"><span class="s-label" data-i18n="result.accuracy">命中率</span><span class="s-val" id="stAcc">0%</span></div>
+      <div class="stat"><span class="s-label" data-i18n="result.headshots">爆头</span><span class="s-val" id="stHead">0</span></div>
+      <div class="stat"><span class="s-label" data-i18n="result.time">用时</span><span class="s-val" id="stTime">0:00</span></div>
+    </div>
+    <button id="restartBtn" class="start-btn slim" data-i18n="result.restart">重新开始</button>
+  </div>
+</div>
+
+<!-- ============================ DEBUG ============================ -->
+<div id="debug" class="debug">
+  <div class="d-row"><span>FPS</span><b id="dFps">0</b></div>
+  <div class="d-row"><span>FRAME</span><b id="dMs">0 ms</b></div>
+  <div class="d-row"><span>DRAW CALLS</span><b id="dCalls">0</b></div>
+  <div class="d-row"><span>TRIANGLES</span><b id="dTris">0</b></div>
+  <div class="d-row"><span>PROGRAMS</span><b id="dProg">0</b></div>
+  <div class="d-row"><span>TEXTURES</span><b id="dTex">0</b></div>
+  <div class="d-row"><span>ENEMIES</span><b id="dEnemies">0</b></div>
+  <div class="d-row"><span>QUALITY</span><b id="dQuality">HIGH</b></div>
+</div>
+
+<div id="toast"></div>
+<div id="fatal" class="fatal"></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
